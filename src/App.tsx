@@ -58,6 +58,7 @@ export default function App() {
   const [displayVolume, setDisplayVolume] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [autoRotateMs, setAutoRotateMs] = useState(AUTO_ROTATE_INTERVAL_MS);
   const [xfadeMs, setXfadeMs] = useState(800);
   const [rainVol, setRainVol] = useState(0);
@@ -72,6 +73,27 @@ export default function App() {
   const renderIcon = (Icon: React.ElementType, className?: string) => (
     <Icon className={className} />
   );
+
+  // Show welcome modal to first-time visitors (persist choice in localStorage)
+  useEffect(() => {
+    try {
+      const seen = localStorage.getItem("lofi_welcome_seen");
+      if (!seen) {
+        setShowWelcome(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const dismissWelcome = (persist = false) => {
+    try {
+      if (persist) localStorage.setItem("lofi_welcome_seen", "1");
+    } catch {
+      // ignore
+    }
+    setShowWelcome(false);
+  };
 
   // Ensure both layers start with the initial background
   useEffect(() => {
@@ -558,6 +580,34 @@ export default function App() {
           Welcome Lofi Space
         </h1>
       </div>
+
+      {/* Welcome modal (first-time users) */}
+      {showWelcome && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6">
+          <div className="w-full max-w-xl rounded-lg bg-white/5 border border-white/10 p-6 text-white backdrop-blur-md pointer-events-auto">
+            <h2 className="mb-2 text-2xl font-bold">Welcome to Lofi Space</h2>
+            <p className="mb-4 text-sm opacity-90">
+              Relax, pick a room, and press play to start the ambient lofi
+              music. Click anywhere to start playback if it doesn't start
+              automatically.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => dismissWelcome(false)}
+                className="rounded bg-white/10 px-3 py-1 hover:bg-white/20"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => dismissWelcome(true)}
+                className="rounded bg-emerald-500 px-3 py-1 text-black hover:opacity-90"
+              >
+                Don't show again
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Room picker overlay */}
       {isPickerOpen && (
