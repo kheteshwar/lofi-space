@@ -533,14 +533,14 @@ export default function App() {
       <img
         src={layerSrcs[0]}
         alt=""
-        className={`pointer-events-none  inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
           activeLayer === 0 ? "opacity-100" : "opacity-0"
         }`}
       />
       <img
         src={layerSrcs[1]}
         alt=""
-        className={`pointer-events-none inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
           activeLayer === 1 ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -553,6 +553,11 @@ export default function App() {
             "repeating-linear-gradient(0deg, rgba(255,255,255,0.15) 0px, rgba(255,255,255,0.15) 1px, rgba(0,0,0,0) 2px)",
         }}
       />
+      <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+        <h1 className="text-white text-4xl sm:text-5xl font-extrabold tracking-tight drop-shadow-lg">
+          Welcome Lofi Space
+        </h1>
+      </div>
 
       {/* Room picker overlay */}
       {isPickerOpen && (
