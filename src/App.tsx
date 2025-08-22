@@ -533,18 +533,17 @@ export default function App() {
       <img
         src={layerSrcs[0]}
         alt=""
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
+        className={`pointer-events-none  inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
           activeLayer === 0 ? "opacity-100" : "opacity-0"
         }`}
       />
       <img
         src={layerSrcs[1]}
         alt=""
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
+        className={`pointer-events-none inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
           activeLayer === 1 ? "opacity-100" : "opacity-0"
         }`}
       />
-
       {/* CRT overlay */}
       <div
         aria-hidden
