@@ -3,5 +3,29 @@
 @tailwind utilities;
 
 /* Optional: make app fill the viewport and a dark fallback */
-html, body, #root { height: 20%; }
-body { @apply bg-black; }
+html, body, #root { height: 20%;
+ }
+body { @apply bg-black;
+ }
+
+/* Custom cursors (desktop only) */
+@media (hover: hover) and (pointer: fine) {
+  html, body, #root, .app-root {
+    cursor: url('/public/cursor.png') 16 16, auto;
+  }
+
+  button, a, input, textarea, select, summary, [role="button"], .cursor-pointer, .pointer-events-auto {
+    cursor: url('/public/pointer.png') 16 16, pointer;
+  }
+}
+
+/* Hide default cursor when custom cursor is enabled */
+.custom-cursor-enabled {
+  cursor: none !important;
+}
+
+.custom-cursor-enabled * {
+  cursor: none !important;
+}
+
+/* Custom cursor pointer state - removed conflicting styles */

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-const TOTAL_BACKGROUNDS = 10;
+const TOTAL_BACKGROUNDS = 14;
 
 // Order matches room index 1..10
 const TRACKS: { src: string; title: string }[] = [
@@ -13,7 +13,7 @@ const TRACKS: { src: string; title: string }[] = [
     title: "Lofi Relax Music — Lofium",
   },
   { src: "/bgm/lofi-295209.mp3", title: "Lofi 295209" },
-  { src: "/bgm/lofi-relax-lofi-4.mp3", title: "Lofi Relax" },
+  { src: "/bgm/nature-wispers-4.mp3", title: "In the Forest - Nature" },
   { src: "/bgm/spring-lofi-vibes-lofi-5.mp3", title: "Spring Lofi Vibes" },
   {
     src: "/bgm/walking-dreaming-chill-lofi-6.mp3",
@@ -26,6 +26,7 @@ const TRACKS: { src: string; title: string }[] = [
   { src: "/bgm/lofi-background-music-8.mp3", title: "Lofi Background Music" },
   { src: "/bgm/rainy-lofi-city-lofi-9.mp3", title: "Rainy Lofi City" },
   { src: "/bgm/lofi-girl-lofi-ambient-10.mp3", title: "Lofi Girl — Ambient" },
+  { src: "/bgm/lofi-relax-lofi-11.mp3", title: "Lofi Relax" },
 ];
 
 const IMAGE_FADE_MS = 700;
@@ -34,12 +35,12 @@ const VOLUME_FADE_MS = 300;
 const AUTO_ROTATE_INTERVAL_MS = 20000;
 
 function getBgSrc(index: number): string {
-  return `/bg${index + 1}.gif`;
+  return `/wallpapers/bg${index + 1}.gif`;
 }
 
 function getMusicSrc(index: number): string {
   const track = TRACKS[index];
-  return track ? track.src : `/music${index + 1}.mp3`;
+  return track ? track.src : `/bgm/music${index + 1}.mp3`;
 }
 
 export default function App() {
@@ -97,6 +98,12 @@ export default function App() {
 
   const welcomePrimaryRef = useRef<HTMLButtonElement | null>(null);
 
+  // Custom cursor state for desktop: position and pointer variant
+  const cursorRef = useRef<HTMLDivElement | null>(null);
+  const cursorVisibleRef = useRef(true);
+  const mouseMoveHandler = useRef<((e: MouseEvent) => void) | null>(null);
+  const [cursorEnabled, setCursorEnabled] = useState(false);
+
   // Focus the primary action and allow Esc to dismiss when modal open
   useEffect(() => {
     if (!showWelcome) return;
@@ -107,6 +114,49 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [showWelcome]);
+
+  // Enable JS-driven cursor on desktop devices
+  useEffect(() => {
+    const canHover = window.matchMedia?.(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+    if (!canHover) return;
+    setCursorEnabled(true);
+
+    mouseMoveHandler.current = (e: MouseEvent) => {
+      const el = cursorRef.current;
+      if (!el) return;
+      el.style.left = `${e.clientX}px`;
+      el.style.top = `${e.clientY}px`;
+    };
+    window.addEventListener("mousemove", mouseMoveHandler.current);
+
+    // pointer state on interactive elements
+    const onPointerOver = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (!cursorRef.current) return;
+      if (
+        target &&
+        (target.closest("button") ||
+          target.closest("a") ||
+          target.closest("[role=button]") ||
+          target.closest(".pointer-events-auto"))
+      ) {
+        cursorRef.current.classList.add("pointer");
+        cursorRef.current.style.backgroundImage = "url('/pointer.png')";
+      } else {
+        cursorRef.current.classList.remove("pointer");
+        cursorRef.current.style.backgroundImage = "url('/cursor.png')";
+      }
+    };
+    window.addEventListener("mouseover", onPointerOver, true);
+
+    return () => {
+      if (mouseMoveHandler.current)
+        window.removeEventListener("mousemove", mouseMoveHandler.current);
+      window.removeEventListener("mouseover", onPointerOver, true);
+    };
+  }, []);
 
   // Ensure both layers start with the initial background
   useEffect(() => {
@@ -411,9 +461,24 @@ export default function App() {
 
   return (
     <div
-      className="relative min-h-screen w-full select-none overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900"
+      className={`relative min-h-screen w-full select-none overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 ${
+        cursorEnabled ? "custom-cursor-enabled" : ""
+      }`}
       onClickCapture={handleFirstInteraction}
     >
+      {/* Custom cursor for desktop */}
+      {cursorEnabled && (
+        <div
+          ref={cursorRef}
+          className="fixed pointer-events-none z-[9999] w-6 h-6 transition-transform duration-75 ease-out"
+          style={{
+            backgroundImage: "url('/cursor.png')",
+            backgroundSize: "contain",
+            backgroundRepeat: "no-repeat",
+            transform: "translate(-50%, -50%)",
+          }}
+        />
+      )}
       {/* Background layers with enhanced overlay */}
       <img
         src={layerSrcs[0]}
